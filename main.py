@@ -1,7 +1,8 @@
 
+from dda_lab import DDALab
+
 import pygame
 import sys
-import math
 
 pygame.init()
 
@@ -28,6 +29,12 @@ ORANGE = (245, 165, 65)
 font = pygame.font.SysFont("Arial", 23)
 small = pygame.font.SysFont("Arial", 17)
 tiny = pygame.font.SysFont("Arial", 14)
+
+# Application mode
+current_mode = "main"
+
+# DDA Lab
+dda_lab = DDALab(screen)
 
 # Selected component
 selected = "None"
@@ -69,7 +76,8 @@ components = {
 
 
 def draw_text(text, x, y, color=WHITE, f=font):
-    image = f.render(text, True, color)
+
+    image = f.render(str(text), True, color)
     screen.blit(image, (x, y))
 
 
@@ -77,54 +85,96 @@ def draw_printer():
 
     # Paper
     paper_rect = pygame.Rect(515, 135, 180, 115)
-    pygame.draw.rect(screen, WHITE, paper_rect, border_radius=4)
-    pygame.draw.line(screen, GRAY, (540, 165), (670, 165), 2)
-    pygame.draw.line(screen, GRAY, (540, 185), (650, 185), 2)
+
+    pygame.draw.rect(
+        screen, WHITE, paper_rect,
+        border_radius=4
+    )
+
+    pygame.draw.line(
+        screen, GRAY,
+        (540, 165), (670, 165), 2
+    )
+
+    pygame.draw.line(
+        screen, GRAY,
+        (540, 185), (650, 185), 2
+    )
 
     # Scanner lid
     lid_rect = pygame.Rect(405, 235, 400, 55)
-    pygame.draw.rect(screen, GRAY, lid_rect, border_radius=12)
+
+    pygame.draw.rect(
+        screen, GRAY, lid_rect,
+        border_radius=12
+    )
 
     # Printer body
     body_rect = pygame.Rect(380, 280, 450, 265)
-    pygame.draw.rect(screen, DARK, body_rect, border_radius=18)
+
+    pygame.draw.rect(
+        screen, DARK, body_rect,
+        border_radius=18
+    )
 
     # Front panel
     pygame.draw.rect(
-        screen, (75, 85, 105),
+        screen,
+        (75, 85, 105),
         (405, 315, 400, 195),
         border_radius=12
     )
 
     # Display
     pygame.draw.rect(
-        screen, (15, 23, 35),
+        screen,
+        (15, 23, 35),
         (445, 345, 120, 55),
         border_radius=7
     )
+
     draw_text("READY", 470, 360, GREEN, small)
 
     # Power button
     button_center = (755, 375)
-    pygame.draw.circle(screen, GREEN, button_center, 19)
-    pygame.draw.circle(screen, WHITE, button_center, 8, 2)
+
+    pygame.draw.circle(
+        screen, GREEN, button_center, 19
+    )
+
+    pygame.draw.circle(
+        screen, WHITE, button_center, 8, 2
+    )
 
     # Rollers
-    pygame.draw.circle(screen, BLUE, (470, 465), 32)
-    pygame.draw.circle(screen, WHITE, (470, 465), 11)
+    pygame.draw.circle(
+        screen, BLUE, (470, 465), 32
+    )
 
-    pygame.draw.circle(screen, BLUE, (740, 465), 32)
-    pygame.draw.circle(screen, WHITE, (740, 465), 11)
+    pygame.draw.circle(
+        screen, WHITE, (470, 465), 11
+    )
+
+    pygame.draw.circle(
+        screen, BLUE, (740, 465), 32
+    )
+
+    pygame.draw.circle(
+        screen, WHITE, (740, 465), 11
+    )
 
     # Output tray
     tray_rect = pygame.Rect(455, 545, 300, 25)
+
     pygame.draw.rect(
         screen, GRAY, tray_rect,
         border_radius=6
     )
 
-    # Labels
-    draw_text("PRINTER MODEL", 510, 610, BLUE, small)
+    draw_text(
+        "PRINTER MODEL",
+        510, 610, BLUE, small
+    )
 
     return {
         "Paper": paper_rect,
@@ -143,7 +193,9 @@ def draw_sidebar():
         (0, 70, 230, HEIGHT - 70)
     )
 
-    draw_text("WORKSPACE", 25, 105, BLUE, small)
+    draw_text(
+        "WORKSPACE", 25, 105, BLUE, small
+    )
 
     menu = [
         "Main View",
@@ -153,12 +205,23 @@ def draw_sidebar():
         "Clipping Lab"
     ]
 
+    menu_modes = [
+        "main",
+        "dda",
+        "transform",
+        "animation",
+        "clipping"
+    ]
+
     for i, item in enumerate(menu):
+
         y = 155 + i * 55
 
-        if i == 0:
+        if current_mode == menu_modes[i]:
+
             pygame.draw.rect(
-                screen, (48, 76, 115),
+                screen,
+                (48, 76, 115),
                 (12, y - 8, 205, 40),
                 border_radius=7
             )
@@ -173,7 +236,10 @@ def draw_information_panel():
         (900, 70, 300, HEIGHT - 70)
     )
 
-    draw_text("COMPONENT INFO", 925, 110, BLUE, small)
+    draw_text(
+        "COMPONENT INFO",
+        925, 110, BLUE, small
+    )
 
     pygame.draw.line(
         screen, DARK,
@@ -181,26 +247,54 @@ def draw_information_panel():
     )
 
     if selected == "None":
-        draw_text("Select a component", 925, 180, GRAY, small)
-        draw_text("Click on the printer", 925, 210, GRAY, small)
-        draw_text("to see its information.", 925, 235, GRAY, small)
+
+        draw_text(
+            "Select a component",
+            925, 180, GRAY, small
+        )
+
+        draw_text(
+            "Click on the printer",
+            925, 210, GRAY, small
+        )
+
+        draw_text(
+            "to see its information.",
+            925, 235, GRAY, small
+        )
 
     else:
-        draw_text(selected, 925, 180, GREEN, font)
+
+        draw_text(
+            selected, 925, 180, GREEN, font
+        )
 
         info = components[selected]
 
         for i, line in enumerate(info):
-            draw_text(line, 925, 230 + i * 42, WHITE, small)
+
+            draw_text(
+                line, 925, 230 + i * 42,
+                WHITE, small
+            )
 
     pygame.draw.line(
         screen, DARK,
         (925, 430), (1175, 430), 2
     )
 
-    draw_text("INTERACTION", 925, 455, BLUE, small)
-    draw_text("Mouse: Select parts", 925, 495, GRAY, small)
-    draw_text("FPS: 60", 925, 530, GRAY, small)
+    draw_text(
+        "INTERACTION", 925, 455, BLUE, small
+    )
+
+    draw_text(
+        "Mouse: Select parts",
+        925, 495, GRAY, small
+    )
+
+    draw_text(
+        "FPS: 60", 925, 530, GRAY, small
+    )
 
 
 def draw_header():
@@ -221,7 +315,7 @@ def draw_header():
     )
 
 
-def draw_interface():
+def draw_main_view():
 
     screen.fill(BG)
 
@@ -245,9 +339,44 @@ def draw_interface():
 
     draw_information_panel()
 
-    pygame.display.flip()
 
-    return hitboxes
+def draw_interface():
+
+    if current_mode == "dda":
+
+        dda_lab.draw()
+
+        # Return hint
+        draw_text(
+            "ESC: Return to Main View",
+            260, 710, GRAY, small
+        )
+
+        pygame.display.flip()
+        return
+
+    if current_mode == "main":
+
+        draw_main_view()
+        pygame.display.flip()
+        return
+
+    screen.fill(BG)
+
+    draw_header()
+    draw_sidebar()
+
+    draw_text(
+        current_mode.upper() + " LAB",
+        350, 200, BLUE, font
+    )
+
+    draw_text(
+        "This laboratory is under development.",
+        350, 250, WHITE, small
+    )
+
+    pygame.display.flip()
 
 
 # Main loop
@@ -258,38 +387,97 @@ while running:
     for event in pygame.event.get():
 
         if event.type == pygame.QUIT:
+
             running = False
 
+        # Keyboard
+        if event.type == pygame.KEYDOWN:
+
+            if event.key == pygame.K_ESCAPE:
+
+                current_mode = "main"
+
+        # Mouse
         if event.type == pygame.MOUSEBUTTONDOWN:
+
             if event.button == 1:
 
                 mouse_x, mouse_y = event.pos
 
-                hitboxes = {
-                    "Paper": pygame.Rect(515, 135, 180, 115),
-                    "Scanner Lid": pygame.Rect(405, 235, 400, 55),
-                    "Printer Body": pygame.Rect(380, 280, 450, 265),
-                    "Power Button": pygame.Rect(735, 355, 40, 40),
-                    "Output Tray": pygame.Rect(455, 545, 300, 25),
-                    "Roller": pygame.Rect(435, 430, 340, 70)
-                }
+                # DDA laboratory
+                if current_mode == "dda":
 
-                # Check specific parts before the body
-                priority = [
-                    "Power Button",
-                    "Paper",
-                    "Roller",
-                    "Output Tray",
-                    "Scanner Lid",
-                    "Printer Body"
-                ]
+                    dda_lab.handle_click(event.pos)
 
-                selected = "None"
+                else:
 
-                for name in priority:
-                    if hitboxes[name].collidepoint(mouse_x, mouse_y):
-                        selected = name
-                        break
+                    # Sidebar menu
+                    if mouse_x < 230:
+
+                        if 147 <= mouse_y < 192:
+
+                            current_mode = "main"
+
+                        elif 202 <= mouse_y < 247:
+
+                            current_mode = "dda"
+
+                            selected = "None"
+
+                        elif 257 <= mouse_y < 302:
+
+                            current_mode = "transform"
+
+                        elif 312 <= mouse_y < 357:
+
+                            current_mode = "animation"
+
+                        elif 367 <= mouse_y < 412:
+
+                            current_mode = "clipping"
+
+                    elif current_mode == "main":
+
+                        hitboxes = {
+                            "Paper": pygame.Rect(
+                                515, 135, 180, 115
+                            ),
+                            "Scanner Lid": pygame.Rect(
+                                405, 235, 400, 55
+                            ),
+                            "Printer Body": pygame.Rect(
+                                380, 280, 450, 265
+                            ),
+                            "Power Button": pygame.Rect(
+                                735, 355, 40, 40
+                            ),
+                            "Output Tray": pygame.Rect(
+                                455, 545, 300, 25
+                            ),
+                            "Roller": pygame.Rect(
+                                435, 430, 340, 70
+                            )
+                        }
+
+                        priority = [
+                            "Power Button",
+                            "Paper",
+                            "Roller",
+                            "Output Tray",
+                            "Scanner Lid",
+                            "Printer Body"
+                        ]
+
+                        selected = "None"
+
+                        for name in priority:
+
+                            if hitboxes[name].collidepoint(
+                                mouse_x, mouse_y
+                            ):
+
+                                selected = name
+                                break
 
     draw_interface()
 
